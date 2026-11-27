@@ -152,11 +152,12 @@ body.light input[type=email],body.light input[type=month]{background:#fff;color:
 #site-footer{position:relative;z-index:1;margin-top:auto;width:100%;padding:16px 0 20px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .glass-panel{background:rgba(15,23,42,.65);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 32px 0 rgba(0,0,0,.37)}
 .kurnia-icon{width:2rem;height:2rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:.75rem;transition:all .3s ease;text-decoration:none}
+.kurnia-icon[hidden]{display:none}
 .kurnia-icon.ig:hover{color:#00f2fe;border-color:rgba(0,242,254,.6)}.kurnia-icon.tt:hover{color:#bd00ff;border-color:rgba(189,0,255,.6)}
-.kurnia-icon.yt:hover{color:#ff007f;border-color:rgba(255,0,127,.6)}
+.kurnia-icon.web:hover{color:#ff007f;border-color:rgba(255,0,127,.6)}
 body.light .glass-panel{background:rgba(255,255,255,.85);border-color:rgba(15,23,42,.12);box-shadow:0 4px 14px rgba(15,23,42,.1)}
 body.light .kurnia-icon{color:#475569}
-body.light .kurnia-icon.ig:hover{color:#0891b2}body.light .kurnia-icon.tt:hover{color:#7e22ce}body.light .kurnia-icon.yt:hover{color:#be123c}
+body.light .kurnia-icon.ig:hover{color:#0891b2}body.light .kurnia-icon.tt:hover{color:#7e22ce}body.light .kurnia-icon.web:hover{color:#be123c}
 body.fs #site-footer{display:none}
 @media (orientation:portrait) and (pointer:coarse){#tab-attendance .vbox{aspect-ratio:3/4;max-height:70vh}}
 @media (orientation:landscape) and (pointer:coarse){header{padding:.35rem .6rem}header .brand{display:none}header>.row{width:100%;justify-content:center;gap:.35rem}main{padding:.45rem;gap:.45rem}#tab-attendance{padding:.65rem}#tab-attendance .vbox{width:min(100%,112svh);aspect-ratio:16/9;height:auto;min-height:150px;max-height:70svh}#tab-attendance .bar{margin-top:.45rem;padding:.5rem .7rem}#tab-attendance .legend{gap:.5rem;font-size:.62rem}}
@@ -373,16 +374,14 @@ body.light .stats div{background:rgba(14,116,144,.06)}
   <div id="socialMediaRow" style="display:flex;align-items:center;justify-content:center;gap:10px">
     <a href="https://instagram.com/kurniapedia" target="_blank" rel="noopener" class="glass-panel kurnia-icon ig" title="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
     <a href="https://tiktok.com/@kurniapedia" target="_blank" rel="noopener" class="glass-panel kurnia-icon tt" title="TikTok" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-    <a href="https://www.youtube.com/@kurniapedia" target="_blank" rel="noopener" class="glass-panel kurnia-icon yt" title="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    <a href="https://kurniapedia.my.id" target="_blank" rel="noopener" class="glass-panel kurnia-icon web" title="Website" aria-label="Website"><i class="fa-solid fa-globe"></i></a>
   </div>
   <footer style="text-align:center;font-size:11px;color:#64748b"><p>Crafted with <span style="color:#f43f5e">&hearts;</span> by <span style="color:#00f2fe;font-weight:600">Kurniapedia</span> 2026</p></footer>
 </div>
 
 <script>
 const CFG = {
-  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwo7Q72GVtRPWSTA2hED7_UBNnEbZVpU8dm4666l1tPf6-ANXtAGP8gPnva-QxkgGoF6Q/exec",
-  MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/",
-  ADMIN_PIN: "100",
+  MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.11/model/",
   THRESHOLD: 0.47,   // makin kecil makin ketat (0.4 ketat, 0.55 longgar)
   MARGIN: 0.03,      // selisih minimal dengan kandidat terdekat kedua
   CONFIRM: 3,        // jumlah pengenalan berturut-turut agar sah
@@ -419,6 +418,7 @@ const dayCfg = () => S.days[new Date().getDay()];
 /* ---------- Firebase: login, multi-sekolah, data ---------- */
 const FBCFG = { apiKey: "AIzaSyAEc3PXSxEbZYRw1gyL2Ed2Vs5TfPaxQoA", authDomain: "facecheckai-d5013.firebaseapp.com", projectId: "facecheckai-d5013", storageBucket: "facecheckai-d5013.firebasestorage.app", messagingSenderId: "476231069306", appId: "1:476231069306:web:770aca28f3656a16cf95c3" };
 const MASTER_UID = 'f052KArayTV2290T3ljKLpON68v1';
+let settingsReady = false;
 const FBU = m => `https://www.gstatic.com/firebasejs/10.12.5/firebase-${m}.js`;
 let F = {}, fdb = null, auth = null, user = null, sid = null, school = null, unsub = [], unsubDay = null, appStarted = false, mode = 'login';
 const col = (...p) => F.collection(fdb, 'schools', sid, ...p);
@@ -494,8 +494,8 @@ function showError(err, what) {
 async function onAuth(u) {
   user = u; unsub.forEach(f => f()); unsub = [];
   if (!u) return show('auth');
-  if (u.uid === MASTER_UID) return startMaster();
   if (!u.emailVerified) { $('verify-msg').textContent = 'Kami mengirim tautan verifikasi ke ' + u.email + '. Klik tautan itu, lalu tekan "Saya sudah verifikasi".'; return show('verify'); }
+  if (u.uid === MASTER_UID) return startMaster();
   sid = u.uid;
   unsub.push(F.onSnapshot(F.doc(fdb, 'schools', sid), s => {
     if (!s.exists()) { if (s.metadata.fromCache) return; return show('school'); }
@@ -541,7 +541,7 @@ function listenData() {
     if (tab === 'enrollment') renderStudents();
   }, err => toast('Gagal memuat siswa: ' + err.code, 'bad', 5000)));
   unsub.push(F.onSnapshot(dref('settings', 'main'), s => {
-    const d = s.data(); if (!d || s.metadata.hasPendingWrites) return;
+    settingsReady = true; const d = s.data(); if (!d || s.metadata.hasPendingWrites) return;
     if (Array.isArray(d.days) && d.days.length === 7) S.days = d.days;
     if (d.liveness != null) S.liveness = d.liveness; if (d.voice != null) S.voice = d.voice; if (d.pin) S.pin = d.pin;
     localStorage.setItem('fc_settings', JSON.stringify(S));
@@ -700,7 +700,10 @@ function switchTab(t) {
   $('btn-tab-enrollment').className = 'btn' + (att ? '' : ' active');
   if (!att) { renderStudents(); renderDays(); $('set-live').checked = S.liveness; $('set-voice').checked = S.voice; $('set-range').value = S.range; }
 }
-function requestEnroll() { if (!S.pin) return switchTab('enrollment'); $('pin-modal').classList.remove('hidden'); $('pin-input').value = ''; $('pin-input').focus(); }
+function requestEnroll() {
+  if (!settingsReady) return toast('Memuat pengaturan, coba lagi sebentar...', 'warn');
+  if (!S.pin) { switchTab('enrollment'); return toast('PIN admin belum dibuat. Atur PIN di Pengaturan agar data siswa aman.', 'warn', 6000); }
+  $('pin-modal').classList.remove('hidden'); $('pin-input').value = ''; $('pin-input').focus(); }
 async function verifyPin(e) {
   e.preventDefault();
   if (await sha($('pin-input').value.trim()) === S.pin) { $('pin-modal').classList.add('hidden'); switchTab('enrollment'); }
@@ -861,7 +864,7 @@ function exportCSV() {
   const rows = [['Tanggal', 'Kelas', 'NIS', 'Nama', 'Jam', 'Status', 'Lat', 'Lng'], ...sorted.map(l => [day, l.className, l.id, l.name, l.time, l.status, l.lat ?? '', l.lng ?? ''])];
   const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = `presensi_${day}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  a.download = `presensi_${day}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 async function exportMonth() {
   const m = $('rekap-month').value; if (!m) return toast('Pilih bulan dulu', 'warn');
@@ -1214,6 +1217,8 @@ async function saveEdit(e) {
   e.preventDefault();
   const oid = $('edit-original-id').value, id = $('edit-id').value.trim(), name = $('edit-name').value.trim(), className = $('edit-class').value.trim();
   const s = students.find(x => String(x.id) === oid); if (!s) return;
+  if (!id || !name || !className) return toast('NIS, nama, dan kelas wajib diisi', 'warn');
+  if (id !== oid && students.some(x => String(x.id) === id)) return toast('NIS ' + id + ' sudah dipakai siswa lain', 'bad', 5000);
   try {
     if (id === oid) await F.updateDoc(dref('students', skey(oid)), { name, className });
     else { const b = F.writeBatch(fdb); b.set(dref('students', skey(id)), { id, name, className, d: s.vecs.map(pack), updatedAt: F.serverTimestamp() }); b.delete(dref('students', skey(oid))); await b.commit(); }

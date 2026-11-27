@@ -1,5 +1,5 @@
-// FaceCheck AI v2 - Service Worker (mode offline otomatis)
-const V = 'facecheck-v2-1-i';
+// SmartFaceKu - Service Worker (mode offline otomatis)
+const V = 'smartfaceku-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.11/dist/face-api.js',
