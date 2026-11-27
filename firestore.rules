@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // =====================================================================
-//  SmartFaceKu - Firestore Security Rules
+//  SalamID - Firestore Security Rules
 //
 //  Struktur data:
 //    schools/{uid}                       -> pengajuan & status sekolah (1 akun = 1 sekolah)

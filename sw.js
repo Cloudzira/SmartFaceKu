@@ -1,5 +1,5 @@
-// SmartFaceKu - Service Worker (mode offline otomatis)
-const V = 'smartfaceku-v3';
+// SalamID - Service Worker (mode offline otomatis)
+const V = 'salamid-v1';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.11/dist/face-api.js',
